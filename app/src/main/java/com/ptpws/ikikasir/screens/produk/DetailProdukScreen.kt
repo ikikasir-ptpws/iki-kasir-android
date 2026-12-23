@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.PointOfSale
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ import com.ptpws.ikikasir.feature.produk.domain.model.Produk
 import com.ptpws.ikikasir.feature.produk.presentation.viewmodel.DetailProdukUiProvider
 import com.ptpws.ikikasir.feature.produk.presentation.viewmodel.HiltDetailProdukUiProvider
 import com.ptpws.ikikasir.feature.produk.presentation.viewmodel.DetailProdukViewModel
+import com.ptpws.ikikasir.screens.scanner.ArCoreModelViewerDialog
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -64,6 +66,7 @@ fun DetailProdukScreen(
 
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
+    var showArViewer by remember { mutableStateOf(false) }
 
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
@@ -83,6 +86,18 @@ fun DetailProdukScreen(
         if (state.isDeleted) {
             onBack()
         }
+    }
+
+    val currentProdukForAr = state.produk
+    val canShowAr3D = state.isArEnabled && !currentProdukForAr?.arModelUrl.isNullOrBlank()
+    if (showArViewer && canShowAr3D && currentProdukForAr != null) {
+        ArCoreModelViewerDialog(
+            show = showArViewer,
+            productName = currentProdukForAr.name,
+            productPrice = currentProdukForAr.sellingPrice,
+            modelUrl = currentProdukForAr.arModelUrl,
+            onDismissRequest = { showArViewer = false }
+        )
     }
 
     if (state.showDeleteDialog) {
@@ -334,6 +349,39 @@ fun DetailProdukScreen(
                                             color = badgeText,
                                             modifier = Modifier.padding(horizontal = if (isSmallScreen) 9.dp else 12.dp, vertical = 5.dp)
                                         )
+                                    }
+                                }
+
+                                // Tombol mengambang "AR 3D" hanya muncul jika Setting AR aktif & produk punya file .glb
+                                if (state.isArEnabled && produk.arModelUrl.isNotBlank()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(20.dp),
+                                        color = Color(0xFF05A66B),
+                                        shadowElevation = 4.dp,
+                                        modifier = Modifier
+                                            .align(Alignment.BottomEnd)
+                                            .padding(if (isSmallScreen) 10.dp else 14.dp)
+                                            .clickable { showArViewer = true }
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.ViewInAr,
+                                                contentDescription = "Lihat Mode AR 3D",
+                                                tint = Color.White,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Text(
+                                                text = "Lihat AR 3D",
+                                                fontSize = if (isSmallScreen) 11.sp else 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                fontFamily = interfamily,
+                                                color = Color.White
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -1306,6 +1354,8 @@ private fun navigateToEditProduk(context: Context, produk: Produk) {
         putExtra("produkDiscountType", produk.discountType)
         putExtra("produkBarcode", produk.barcode)
         putExtra("produkIsVisibleInCashier", produk.isVisibleInCashier)
+        putExtra("produkArModelUrl", produk.arModelUrl)
+        putExtra("produkArModelFileName", produk.arModelFileName)
     }
     context.startActivity(intent)
 }

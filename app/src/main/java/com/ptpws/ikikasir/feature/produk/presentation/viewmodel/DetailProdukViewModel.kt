@@ -12,6 +12,8 @@ import com.ptpws.ikikasir.feature.produk.domain.usecase.GetProdukUseCase
 import com.ptpws.ikikasir.feature.produk.domain.usecase.UpdateProdukUseCase
 import com.ptpws.ikikasir.feature.produk.presentation.state.DetailProdukState
 import com.ptpws.ikikasir.feature.auditlog.domain.usecase.LogActivityUseCase
+import com.ptpws.ikikasir.feature.pengaturan.data.preferences.ArSettingPreferences
+import com.ptpws.ikikasir.feature.pengaturan.domain.usecase.GetArSettingUseCase
 import com.ptpws.ikikasir.feature.promo.domain.model.Promo
 import com.ptpws.ikikasir.feature.promo.domain.model.isAvailableOn
 import com.ptpws.ikikasir.feature.promo.domain.model.isExpiredOn
@@ -33,16 +35,25 @@ class DetailProdukViewModel @Inject constructor(
     private val getKategoriUseCase: GetKategoriUseCase,
     private val getAllTransaksiUseCase: GetAllTransaksiUseCase,
     private val getActivePromosUseCase: GetActivePromosUseCase,
+    private val getArSettingUseCase: GetArSettingUseCase,
+    private val arSettingPreferences: ArSettingPreferences,
     private val logActivityUseCase: LogActivityUseCase,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DetailProdukState())
+    private val _state = MutableStateFlow(
+        DetailProdukState(isArEnabled = arSettingPreferences.isArEnabled())
+    )
     val state: StateFlow<DetailProdukState> = _state.asStateFlow()
 
     private var activeProdukId: String? = null
 
     init {
+        viewModelScope.launch {
+            getArSettingUseCase().collect { setting ->
+                _state.update { it.copy(isArEnabled = setting.isArEnabled) }
+            }
+        }
         val produkId = savedStateHandle.get<String>("produkId")
         if (!produkId.isNullOrBlank()) {
             loadProduk(produkId)

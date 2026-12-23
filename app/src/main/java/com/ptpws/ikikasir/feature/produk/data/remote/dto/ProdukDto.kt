@@ -44,6 +44,12 @@ data class ProdukDto(
     @get:PropertyName("isVisibleInCashier") @set:PropertyName("isVisibleInCashier")
     var isVisibleInCashier: Boolean = true,
 
+    @get:PropertyName("arModelUrl") @set:PropertyName("arModelUrl")
+    var arModelUrl: String = "",
+
+    @get:PropertyName("arModelFileName") @set:PropertyName("arModelFileName")
+    var arModelFileName: String = "",
+
     @get:PropertyName("createdAt") @set:PropertyName("createdAt")
     @get:ServerTimestamp
     var createdAt: Timestamp? = null,
@@ -66,6 +72,8 @@ data class ProdukDto(
             discount = discount,
             discountType = discountType,
             isVisibleInCashier = isVisibleInCashier,
+            arModelUrl = arModelUrl,
+            arModelFileName = arModelFileName,
             createdAt = createdAt ?: Timestamp.now(),
             updatedAt = updatedAt ?: Timestamp.now(),
             isSynced = true
@@ -86,6 +94,8 @@ data class ProdukDto(
             discount = discount,
             discountType = discountType,
             isVisibleInCashier = isVisibleInCashier,
+            arModelUrl = arModelUrl,
+            arModelFileName = arModelFileName,
             createdAt = createdAt ?: Timestamp.now(),
             updatedAt = updatedAt ?: Timestamp.now(),
             isSynced = true,
@@ -108,6 +118,8 @@ fun Produk.toDto(): ProdukDto {
         discount = discount,
         discountType = discountType,
         isVisibleInCashier = isVisibleInCashier,
+        arModelUrl = arModelUrl,
+        arModelFileName = arModelFileName,
         createdAt = null,
         updatedAt = null
     )

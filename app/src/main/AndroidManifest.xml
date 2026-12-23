@@ -58,6 +58,11 @@
             android:name="com.google.mlkit.vision.DEPENDENCIES"
             android:value="barcode,barcode_ui" />
 
+        <!-- ARCore optional agar aplikasi tetap dapat diinstall di perangkat tanpa dukungan ARCore -->
+        <meta-data
+            android:name="com.google.ar.core"
+            android:value="optional" />
+
         <!-- FileProvider for Camera captures & Secure File Sharing -->
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -131,16 +136,6 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.IKIKASIR" />
-
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="${applicationId}.fileprovider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
     </application>
 
 </manifest>

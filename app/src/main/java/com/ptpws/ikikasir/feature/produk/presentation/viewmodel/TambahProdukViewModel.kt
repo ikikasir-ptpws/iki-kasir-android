@@ -22,6 +22,8 @@ import javax.inject.Inject
 import com.ptpws.ikikasir.feature.auditlog.domain.usecase.LogActivityUseCase
 import com.ptpws.ikikasir.feature.kategori.domain.model.Kategori
 import com.ptpws.ikikasir.feature.kategori.domain.usecase.GetKategoriUseCase
+import com.ptpws.ikikasir.feature.pengaturan.data.preferences.ArSettingPreferences
+import com.ptpws.ikikasir.feature.pengaturan.domain.usecase.GetArSettingUseCase
 
 @HiltViewModel
 class TambahProdukViewModel @Inject constructor(
@@ -31,15 +33,26 @@ class TambahProdukViewModel @Inject constructor(
     private val logActivityUseCase: LogActivityUseCase,
     private val getKategoriUseCase: GetKategoriUseCase,
     private val getProdukUseCase: GetProdukUseCase,
+    private val getArSettingUseCase: GetArSettingUseCase,
+    private val arSettingPreferences: ArSettingPreferences,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _formState = MutableStateFlow(ProdukFormState())
     val formState: StateFlow<ProdukFormState> = _formState.asStateFlow()
 
+    private val _isArEnabled = MutableStateFlow(arSettingPreferences.isArEnabled())
+    val isArEnabled: StateFlow<Boolean> = _isArEnabled.asStateFlow()
+
     private var registeredCategories: List<Kategori> = emptyList()
 
     init {
+        viewModelScope.launch {
+            getArSettingUseCase().collect { setting ->
+                _isArEnabled.value = setting.isArEnabled
+            }
+        }
+
         viewModelScope.launch {
             getKategoriUseCase().collect { list ->
                 registeredCategories = list
@@ -76,6 +89,8 @@ class TambahProdukViewModel @Inject constructor(
                     discountType = savedStateHandle.get<String>("produkDiscountType") ?: "PERCENT",
                     barcode = savedStateHandle.get<String>("produkBarcode") ?: "",
                     isVisibleInCashier = savedStateHandle.get<Boolean>("produkIsVisibleInCashier") ?: true,
+                    arModelUrl = savedStateHandle.get<String>("produkArModelUrl") ?: "",
+                    arModelFileName = savedStateHandle.get<String>("produkArModelFileName") ?: "",
                     isEditMode = true
                 )
             }
@@ -103,6 +118,8 @@ class TambahProdukViewModel @Inject constructor(
                 discountType = produk.discountType,
                 barcode = produk.barcode,
                 isVisibleInCashier = produk.isVisibleInCashier,
+                arModelUrl = produk.arModelUrl,
+                arModelFileName = produk.arModelFileName,
                 isEditMode = true
             )
         }
@@ -154,6 +171,27 @@ class TambahProdukViewModel @Inject constructor(
 
     fun onVisibilityChange(isVisible: Boolean) {
         _formState.update { it.copy(isVisibleInCashier = isVisible) }
+    }
+
+    fun onArModelChange(url: String, fileName: String, sizeBytes: Long = 0L) {
+        _formState.update {
+            it.copy(
+                arModelUrl = url,
+                arModelFileName = fileName,
+                arModelSizeBytes = sizeBytes,
+                errorMessage = null
+            )
+        }
+    }
+
+    fun onRemoveArModel() {
+        _formState.update {
+            it.copy(
+                arModelUrl = "",
+                arModelFileName = "",
+                arModelSizeBytes = 0L
+            )
+        }
     }
 
     fun cetakBarcode(productName: String, barcode: String, onSuccess: () -> Unit = {}) {

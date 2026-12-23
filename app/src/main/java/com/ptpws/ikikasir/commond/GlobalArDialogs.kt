@@ -39,7 +39,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ptpws.ikikasir.feature.produk.domain.model.Produk
 import com.ptpws.ikikasir.screens.scanner.PokemonGoStyleArHologramShowcase
-import com.ptpws.ikikasir.screens.scanner.PokemonGoStyleArHologramShowcase
 import kotlinx.coroutines.delay
 import java.text.NumberFormat
 import java.util.Locale
@@ -98,7 +97,7 @@ fun ArSettingDialog(
                 Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = "Atur preferensi penggunaan fitur Augmented Reality (AR) untuk memindai produk.",
+                    text = "Atur apakah fitur AR 3D (.glb) ditampilkan pada halaman Detail Produk dan halaman Tambah/Edit Produk.",
                     fontSize = 12.sp,
                     fontFamily = interfamily,
                     color = Color(0xFF64748B),
@@ -151,7 +150,7 @@ fun ArSettingDialog(
                                     color = Color(0xFF0F172A)
                                 )
                                 Text(
-                                    text = if (isArEnabled) "Aktif (Tampilkan opsi AR saat scan)" else "Nonaktif (Langsung scan barcode)",
+                                    text = if (isArEnabled) "Aktif (Tampilkan menu AR 3D & upload .glb)" else "Nonaktif (Sembunyikan fitur AR 3D & upload .glb)",
                                     fontFamily = interfamily,
                                     fontSize = 11.5.sp,
                                     color = Color(0xFF64748B),

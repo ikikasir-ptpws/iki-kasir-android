@@ -111,6 +111,9 @@ dependencies {
     implementation("com.google.zxing:core:3.3.3")
     implementation("com.google.guava:guava:33.0.0-android")
 
+    // ARSceneView (ARCore + Filament) untuk render model 3D .glb dari Blender (kompatibel Kotlin 2.0.21)
+    implementation("io.github.sceneview:arsceneview:2.3.0")
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

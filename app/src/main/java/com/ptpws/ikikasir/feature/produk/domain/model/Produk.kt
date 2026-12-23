@@ -15,6 +15,8 @@ data class Produk(
     val discount: Double = 0.0,
     val discountType: String = "PERCENT",
     val isVisibleInCashier: Boolean = true,
+    val arModelUrl: String = "",
+    val arModelFileName: String = "",
     val createdAt: Timestamp = Timestamp.now(),
     val updatedAt: Timestamp = Timestamp.now(),
     val isSynced: Boolean = true

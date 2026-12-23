@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.StateFlow
  */
 interface TambahProdukUiProvider {
     val formState: StateFlow<ProdukFormState>
+    val isArEnabled: StateFlow<Boolean>
     fun onNameChange(name: String)
     fun onCostPriceChange(costPrice: String)
     fun onSellingPriceChange(sellingPrice: String)
@@ -18,6 +19,8 @@ interface TambahProdukUiProvider {
     fun onImageUrlChange(imageUrl: String)
     fun onBarcodeChange(barcode: String)
     fun onVisibilityChange(isVisible: Boolean)
+    fun onArModelChange(url: String, fileName: String, sizeBytes: Long = 0L)
+    fun onRemoveArModel()
     fun simpanProduk()
     fun resetSuccess()
     fun cetakBarcode(productName: String, barcode: String, onSuccess: () -> Unit = {})
@@ -28,6 +31,7 @@ interface TambahProdukUiProvider {
  */
 class HiltTambahProdukUiProvider(private val viewModel: TambahProdukViewModel) : TambahProdukUiProvider {
     override val formState: StateFlow<ProdukFormState> get() = viewModel.formState
+    override val isArEnabled: StateFlow<Boolean> get() = viewModel.isArEnabled
     override fun onNameChange(name: String) = viewModel.onNameChange(name)
     override fun onCostPriceChange(costPrice: String) = viewModel.onCostPriceChange(costPrice)
     override fun onSellingPriceChange(sellingPrice: String) = viewModel.onSellingPriceChange(sellingPrice)
@@ -37,6 +41,8 @@ class HiltTambahProdukUiProvider(private val viewModel: TambahProdukViewModel) :
     override fun onImageUrlChange(imageUrl: String) = viewModel.onImageUrlChange(imageUrl)
     override fun onBarcodeChange(barcode: String) = viewModel.onBarcodeChange(barcode)
     override fun onVisibilityChange(isVisible: Boolean) = viewModel.onVisibilityChange(isVisible)
+    override fun onArModelChange(url: String, fileName: String, sizeBytes: Long) = viewModel.onArModelChange(url, fileName, sizeBytes)
+    override fun onRemoveArModel() = viewModel.onRemoveArModel()
     override fun simpanProduk() = viewModel.simpanProduk()
     override fun resetSuccess() = viewModel.resetSuccess()
     override fun cetakBarcode(productName: String, barcode: String, onSuccess: () -> Unit) = viewModel.cetakBarcode(productName, barcode, onSuccess)

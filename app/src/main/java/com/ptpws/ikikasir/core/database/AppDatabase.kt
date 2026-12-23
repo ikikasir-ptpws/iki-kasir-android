@@ -58,7 +58,7 @@ import com.ptpws.ikikasir.feature.pengaturan.data.local.entity.ArSettingEntity
         AuditLogEntity::class,
         CatatanKeuanganEntity::class
     ],
-    version = 43,
+    version = 44,
     exportSchema = false
 )
 @TypeConverters(TimestampConverter::class, MapConverter::class)

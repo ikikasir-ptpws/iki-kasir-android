@@ -86,6 +86,17 @@ private val MIGRATION_40_41 = object : Migration(40, 41) {
     }
 }
 
+private val MIGRATION_43_44 = object : Migration(43, 44) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL(
+            "ALTER TABLE products ADD COLUMN arModelUrl TEXT NOT NULL DEFAULT ''"
+        )
+        database.execSQL(
+            "ALTER TABLE products ADD COLUMN arModelFileName TEXT NOT NULL DEFAULT ''"
+        )
+    }
+}
+
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
@@ -104,7 +115,8 @@ object DatabaseModule {
                 MIGRATION_37_38,
                 MIGRATION_38_39,
                 MIGRATION_39_40,
-                MIGRATION_40_41
+                MIGRATION_40_41,
+                MIGRATION_43_44
             )
             .fallbackToDestructiveMigration()
             .build()

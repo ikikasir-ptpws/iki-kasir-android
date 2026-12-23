@@ -45,6 +45,12 @@ data class ProdukEntity(
     @ColumnInfo(name = "isVisibleInCashier")
     val isVisibleInCashier: Boolean = true,
 
+    @ColumnInfo(name = "arModelUrl")
+    val arModelUrl: String = "",
+
+    @ColumnInfo(name = "arModelFileName")
+    val arModelFileName: String = "",
+
     @ColumnInfo(name = "createdAt")
     val createdAt: Timestamp = Timestamp.now(),
 
@@ -73,6 +79,8 @@ data class ProdukEntity(
             discount = discount,
             discountType = discountType,
             isVisibleInCashier = isVisibleInCashier,
+            arModelUrl = arModelUrl,
+            arModelFileName = arModelFileName,
             createdAt = createdAt,
             updatedAt = updatedAt,
             isSynced = isSynced
@@ -94,6 +102,8 @@ fun Produk.toEntity(isSynced: Boolean = true, isDeleted: Boolean = false): Produ
         discount = discount,
         discountType = discountType,
         isVisibleInCashier = isVisibleInCashier,
+        arModelUrl = arModelUrl,
+        arModelFileName = arModelFileName,
         createdAt = createdAt,
         updatedAt = updatedAt,
         isSynced = isSynced,

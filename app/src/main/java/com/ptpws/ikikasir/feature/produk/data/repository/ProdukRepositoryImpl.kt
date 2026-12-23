@@ -249,6 +249,18 @@ class ProdukRepositoryImpl @Inject constructor(
             imageReference = produk.imageUrl,
             folderName = "product_images"
         )
-        return produk.copy(imageUrl = downloadUrl)
+        val arModelDownloadUrl = try {
+            FirebaseStorageHelper.uploadLocalArModel(
+                modelReference = produk.arModelUrl,
+                folderName = "product_ar_models"
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "Gagal upload file AR .glb ke Firebase Storage, simpan lokal sementara: ${e.message}")
+            throw e
+        }
+        return produk.copy(
+            imageUrl = downloadUrl,
+            arModelUrl = arModelDownloadUrl
+        )
     }
 }

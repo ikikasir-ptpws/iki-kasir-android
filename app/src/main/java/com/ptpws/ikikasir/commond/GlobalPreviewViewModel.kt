@@ -608,6 +608,8 @@ class PreviewTambahProdukProvider : TambahProdukUiProvider {
         )
     )
     override val formState: StateFlow<ProdukFormState> = _formState.asStateFlow()
+    private val _isArEnabled = MutableStateFlow(true)
+    override val isArEnabled: StateFlow<Boolean> = _isArEnabled.asStateFlow()
 
     override fun onNameChange(name: String) {
         _formState.value = _formState.value.copy(name = name, errorMessage = null)
@@ -643,6 +645,22 @@ class PreviewTambahProdukProvider : TambahProdukUiProvider {
 
     override fun onVisibilityChange(isVisible: Boolean) {
         _formState.value = _formState.value.copy(isVisibleInCashier = isVisible)
+    }
+
+    override fun onArModelChange(url: String, fileName: String, sizeBytes: Long) {
+        _formState.value = _formState.value.copy(
+            arModelUrl = url,
+            arModelFileName = fileName,
+            arModelSizeBytes = sizeBytes
+        )
+    }
+
+    override fun onRemoveArModel() {
+        _formState.value = _formState.value.copy(
+            arModelUrl = "",
+            arModelFileName = "",
+            arModelSizeBytes = 0L
+        )
     }
 
     override fun simpanProduk() {

@@ -29,7 +29,10 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.SaveAlt
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PointOfSale
+import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.material.icons.outlined.ViewInAr
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import com.ptpws.ikikasir.commond.GlobalImagePickerDialog
@@ -38,7 +41,9 @@ import com.ptpws.ikikasir.commond.GlobalTextField
 import com.ptpws.ikikasir.commond.GlobalUploadProgress
 import com.ptpws.ikikasir.commond.ImageUploadType
 import com.ptpws.ikikasir.commond.rememberGlobalImagePicker
+import com.ptpws.ikikasir.core.util.ArModelFileHelper
 import com.ptpws.ikikasir.core.util.ImageCompressorHelper
+import com.ptpws.ikikasir.screens.scanner.ArCoreModelViewerDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
@@ -96,8 +101,10 @@ fun TambahProdukScreen(
     BackHandler(enabled = !isBackProcessing, onBack = handleBack)
 
     val formState by viewModel.formState.collectAsState()
+    val isArEnabledLive by viewModel.isArEnabled.collectAsState()
     val kategoriState by kategoriViewModel.state.collectAsState()
     val context = LocalContext.current
+    val showArUploadSection = isArEnabledLive
     val configuration = LocalConfiguration.current
     val screenWidth = configuration.screenWidthDp.dp
     // TODO responsif: ambang 420.dp sengaja tidak diubah ke 340.dp karena akan mengubah
@@ -111,6 +118,38 @@ fun TambahProdukScreen(
     val coroutineScope = rememberCoroutineScope()
     var isUploadingImage by remember { mutableStateOf(false) }
     var uploadProgress by remember { mutableStateOf<Float?>(null) }
+    var isProcessingArModel by remember { mutableStateOf(false) }
+    var showArModelPreview by remember { mutableStateOf(false) }
+
+    val arModelPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                isProcessingArModel = true
+                val result = ArModelFileHelper.copyGlbToInternalStorage(context, uri)
+                isProcessingArModel = false
+                result.onSuccess { copied ->
+                    viewModel.onArModelChange(
+                        url = copied.uriString,
+                        fileName = copied.displayName,
+                        sizeBytes = copied.sizeBytes
+                    )
+                    Toast.makeText(
+                        context,
+                        "File AR 3D siap: ${copied.displayName} (${ArModelFileHelper.formatSizeMb(copied.sizeBytes)})",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }.onFailure { err ->
+                    Toast.makeText(
+                        context,
+                        err.message ?: "Gagal memilih file .glb",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+        }
+    }
 
     val imagePickerState = rememberGlobalImagePicker(
         onImageProcessed = { permanentUri ->
@@ -132,6 +171,16 @@ fun TambahProdukScreen(
             viewModel.resetSuccess()
             onBack()
         }
+    }
+
+    if (showArModelPreview && formState.arModelUrl.isNotBlank()) {
+        ArCoreModelViewerDialog(
+            show = showArModelPreview,
+            productName = formState.name.ifBlank { "Preview Model 3D" },
+            productPrice = formState.sellingPrice.toDoubleOrNull(),
+            modelUrl = formState.arModelUrl,
+            onDismissRequest = { showArModelPreview = false }
+        )
     }
 
     Scaffold(
@@ -246,6 +295,192 @@ fun TambahProdukScreen(
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = TextAlign.Center
                 )
+            }
+
+            // Upload File Model 3D (.glb) Blender — hanya muncul jika Setting AR aktif
+            if (showArUploadSection) {
+                item {
+                    val hasArModel = formState.arModelUrl.isNotBlank()
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (hasArModel) Color(0xFFF0FDF4) else Color(0xFFF8FAFC)
+                        ),
+                        border = BorderStroke(
+                            1.dp,
+                            if (hasArModel) Color(0xFF86EFAC) else Color(0xFFC7D2FE)
+                        )
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(if (isSmallScreen) 12.dp else 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = if (hasArModel) Color(0xFFDCFCE7) else Color(0xFFEEF2FF),
+                                    modifier = Modifier.size(44.dp)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        if (isProcessingArModel) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(20.dp),
+                                                strokeWidth = 2.dp,
+                                                color = Color(0xFF05A66B)
+                                            )
+                                        } else {
+                                            Icon(
+                                                imageVector = if (hasArModel) Icons.Outlined.ViewInAr else Icons.Outlined.UploadFile,
+                                                contentDescription = "Model AR 3D",
+                                                tint = if (hasArModel) Color(0xFF059669) else Color(0xFF4F46E5),
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Model AR 3D (opsional)",
+                                        fontSize = if (isSmallScreen) 13.sp else 14.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = interfamily,
+                                        color = Color(0xFF0F172A)
+                                    )
+                                    Text(
+                                        text = if (hasArModel) {
+                                            val sizeLabel = if (formState.arModelSizeBytes > 0L) {
+                                                " • ${ArModelFileHelper.formatSizeMb(formState.arModelSizeBytes)}"
+                                            } else ""
+                                            "${formState.arModelFileName.ifBlank { "model_3d.glb" }}$sizeLabel"
+                                        } else {
+                                            "Upload file .glb hasil export Blender (maks ${ArModelFileHelper.MAX_AR_MODEL_SIZE_MB} MB)"
+                                        },
+                                        fontSize = 11.5.sp,
+                                        fontFamily = interfamily,
+                                        color = if (hasArModel) Color(0xFF047857) else Color(0xFF64748B),
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            if (hasArModel) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    OutlinedButton(
+                                        onClick = { showArModelPreview = true },
+                                        enabled = !isProcessingArModel,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(38.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                        border = BorderStroke(1.dp, Color(0xFF05A66B))
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.ViewInAr,
+                                            contentDescription = null,
+                                            tint = Color(0xFF05966B),
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = "Uji AR",
+                                            fontSize = 12.sp,
+                                            fontFamily = interfamily,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color(0xFF05966B),
+                                            maxLines = 1
+                                        )
+                                    }
+
+                                    OutlinedButton(
+                                        onClick = {
+                                            arModelPickerLauncher.launch(
+                                                arrayOf("model/gltf-binary", "application/octet-stream", "*/*")
+                                            )
+                                        },
+                                        enabled = !isProcessingArModel,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .height(38.dp),
+                                        shape = RoundedCornerShape(10.dp),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                        border = BorderStroke(1.dp, Color(0xFFCBD5E1))
+                                    ) {
+                                        Text(
+                                            text = "Ganti File",
+                                            fontSize = 12.sp,
+                                            fontFamily = interfamily,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color(0xFF334155),
+                                            maxLines = 1
+                                        )
+                                    }
+
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = Color(0xFFFEF2F2),
+                                        border = BorderStroke(1.dp, Color(0xFFFECACA)),
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clickable(enabled = !isProcessingArModel) {
+                                                viewModel.onRemoveArModel()
+                                            }
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Outlined.Delete,
+                                                contentDescription = "Hapus file AR",
+                                                tint = Color(0xFFEF4444),
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
+                                OutlinedButton(
+                                    onClick = {
+                                        arModelPickerLauncher.launch(
+                                            arrayOf("model/gltf-binary", "application/octet-stream", "*/*")
+                                        )
+                                    },
+                                    enabled = !isProcessingArModel,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(40.dp),
+                                    shape = RoundedCornerShape(10.dp),
+                                    border = BorderStroke(1.dp, Color(0xFF4F46E5))
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.UploadFile,
+                                        contentDescription = null,
+                                        tint = Color(0xFF4F46E5),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        text = "Pilih File .glb (Blender)",
+                                        fontSize = 12.5.sp,
+                                        fontFamily = interfamily,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color(0xFF4F46E5)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // Nama Produk

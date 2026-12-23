@@ -16,6 +16,9 @@ data class ProdukFormState(
     val discountType: String = "PERCENT",
     val barcode: String = "",
     val isVisibleInCashier: Boolean = true,
+    val arModelUrl: String = "",
+    val arModelFileName: String = "",
+    val arModelSizeBytes: Long = 0L,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val isSuccess: Boolean = false,
@@ -37,6 +40,8 @@ data class ProdukFormState(
             discountType = discountType.trim(),
             barcode = barcode.trim(),
             isVisibleInCashier = isVisibleInCashier,
+            arModelUrl = arModelUrl.trim(),
+            arModelFileName = arModelFileName.trim(),
             createdAt = existingCreatedAt ?: Timestamp.now(),
             updatedAt = Timestamp.now(),
             isSynced = false

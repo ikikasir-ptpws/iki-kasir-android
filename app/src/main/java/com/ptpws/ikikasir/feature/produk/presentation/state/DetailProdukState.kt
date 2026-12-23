@@ -10,6 +10,7 @@ data class DetailProdukState(
     val total30HariTerakhir: Int = 0,
     val activePromos: List<Promo> = emptyList(),
     val activePromo: Promo? = null,
+    val isArEnabled: Boolean = false,
     val isLoading: Boolean = false,
     val isDeleted: Boolean = false,
     val errorMessage: String? = null,
